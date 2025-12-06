@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>‰„Ê–Ã ÿ·» ’Ìœ·Ì…</title>
+<style>
+body { font-family: Tahoma,sans-serif; background:#eef2f7; margin:0; padding:20px; }
+.container { max-width:950px; margin:auto; background:#fff; padding:25px; border-radius:12px; box-shadow:0 0 12px rgba(0,0,0,0.1);}
+h2 { text-align:center; margin-bottom:20px; color:#0069d9; }
+label { font-weight:bold; margin-top:10px; display:block; }
+input, textarea, button { padding:10px; margin-top:5px; border:1px solid #ccc; border-radius:8px; font-size:15px; }
+textarea { resize:vertical; width:100%; box-sizing:border-box; }
+button { cursor:pointer; font-size:16px; margin-top:10px; border:none; border-radius:6px; }
+button.add-btn { background:#007bff; color:#fff; }
+button.add-btn:hover { background:#0069d9; }
+button.delete-btn { background:#dc3545; color:#fff; }
+button.delete-btn:hover { background:#c82333; }
+button.submit-btn { background:#28a745; color:#fff; }
+button.submit-btn:hover { background:#218838; }
+.itemRow { display:flex; gap:10px; margin-top:10px; align-items:center; flex-wrap:wrap; }
+.itemRow > div { display:flex; flex-direction:column; }
+.itemRow .itemName { flex:3; }
+.itemRow .itemQty { flex:1; }
+.itemRow .itemPrice { flex:2; }
+.itemRow .itemDiscount { flex:1; }
+.itemRow button.delete-btn { flex:0 0 40px; margin-top:auto; }
+.total-box { background:#f1f1f1; padding:10px; border-radius:8px; font-size:18px; margin-top:15px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>‰„Ê–Ã ÿ·» ’Ìœ·Ì…</h2>
+
+<label>«”„ «·„‰œÊ» *</label>
+<input type="text" id="agentName" required>
+
+<label>«”„ «·’Ìœ·Ì… *</label>
+<input type="text" id="pharmacyName" required>
+
+<label>—ﬁ„ «·Â« › *</label>
+<input type="tel" id="phone" required>
+
+<label>«·⁄‰Ê«‰ *</label>
+<input type="text" id="address" required>
+
+<label>„·«ÕŸ« </label>
+<textarea id="notes" rows="3"></textarea>
+
+<h3> ›«’Ì· «·„Ê«œ</h3>
+<div id="itemsContainer"></div>
+
+<button type="button" class="add-btn" onclick="addItem()">≈÷«›… „«œ… ÃœÌœ… +</button>
+
+<div class="total-box">
+«·„Ã„Ê⁄ «·ﬂ·Ì: <span id="totalPrice">0.00</span> œÌ‰«—
+</div>
+
+<button type="button" class="submit-btn" onclick="submitOrder()">≈—”«· «·ÿ·»</button>
+</div>
+
+<script>
+let itemIndex = 0;
+
+// ≈÷«›… „«œ… ÃœÌœ…
+function addItem() {
+    const container = document.getElementById("itemsContainer");
+    const div = document.createElement("div");
+    div.className = "itemRow";
+
+    div.innerHTML = `
+        <div>
+            <label>«”„ «·„«œ…</label>
+            <input type="text" class="itemName" placeholder="«”„ «·„«œ…" required>
+        </div>
+        <div>
+            <label>«·⁄œœ</label>
+            <input type="number" class="itemQty" min="1" value="1" oninput="calcTotal()" required>
+        </div>
+        <div>
+            <label>«·”⁄—</label>
+            <input type="number" class="itemPrice" min="0" value="0" oninput="calcTotal()" required>
+        </div>
+        <div>
+            <label>«·Œ’„ %</label>
+            <input type="number" class="itemDiscount" min="0" max="100" value="0" oninput="calcTotal()" required>
+        </div>
+        <button type="button" class="delete-btn" onclick="deleteItem(this)">Õ–› «·„«œ… </button>
+    `;
+    container.appendChild(div);
+    calcTotal();
+}
+
+// Õ–› „«œ…
+function deleteItem(btn) {
+    btn.parentElement.remove();
+    calcTotal();
+}
+
+// Õ”«» «·„Ã„Ê⁄ «·ﬂ·Ì
+function calcTotal() {
+    let total = 0;
+    document.querySelectorAll('.itemRow').forEach(row => {
+        const qty = Number(row.querySelector('.itemQty').value) || 0;
+        const price = Number(row.querySelector('.itemPrice').value) || 0;
+        const disc = Number(row.querySelector('.itemDiscount').value) || 0;
+        total += qty * price * (1 - disc/100);
+    });
+    document.getElementById("totalPrice").innerText = total.toFixed(2);
+}
+
+// ≈—”«· «·ÿ·»
+function submitOrder() {
+    const agent = document.getElementById("agentName").value.trim();
+    const pharmacy = document.getElementById("pharmacyName").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const notes = document.getElementById("notes").value.trim();
+    const total = document.getElementById("totalPrice").innerText;
+
+    if(!agent || !pharmacy || !phone || !address) {
+        alert("? Ì—ÃÏ  ⁄»∆… Ã„Ì⁄ «·„⁄·Ê„«  «·„ÿ·Ê»…");
+        return;
+    }
+
+    let itemsText = "";
+    document.querySelectorAll('.itemRow').forEach(row => {
+        const name = row.querySelector(".itemName").value.trim();
+        const qty = row.querySelector(".itemQty").value;
+        const price = row.querySelector(".itemPrice").value;
+        const disc = row.querySelector(".itemDiscount").value;
+        itemsText += `ï ${name} | ${qty} ◊ ${price} | Œ’„ ${disc}%\n`;
+    });
+
+    const msg = `ÿ·» ’Ìœ·Ì… ÃœÌœ:\n«”„ «·„‰œÊ»: ${agent}\n«”„ «·’Ìœ·Ì…: ${pharmacy}\n«·Â« ›: ${phone}\n«·⁄‰Ê«‰: ${address}\n«·„·«ÕŸ« : ${notes}\n\n ›«’Ì· «·„Ê«œ:\n${itemsText}\n«·„Ã„Ê⁄ «·ﬂ·Ì: ${total} œÌ‰«—`;
+
+    const warehouseNumber = "9647700000000"; // ÷⁄ —ﬁ„ «·„Œ“‰ Â‰«
+    const url = `https://wa.me/${warehouseNumber}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+    alert("?  „ ≈‰‘«¡ «·ÿ·» ÊÌ„ﬂ‰ ≈—”«·Â ⁄»— Ê« ”«»!");
+}
+
+// ≈÷«›… ’› „«œ… «› —«÷Ì ⁄‰œ  Õ„Ì· «·’›Õ…
+window.onload = addItem;
+</script>
+</body>
+</html>
